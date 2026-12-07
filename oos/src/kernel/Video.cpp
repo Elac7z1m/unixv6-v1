@@ -1,10 +1,12 @@
 #include "Video.h"
+#include "CRT.h"
+#include "Assembly.h"
 
 unsigned short* Diagnose::m_VideoMemory = (unsigned short *)(0xB8000 + 0xC0000000);
-unsigned int Diagnose::m_Row = 10;
+unsigned int Diagnose::m_Row = CRT::DEFAULT_ROWS;
 unsigned int Diagnose::m_Column = 0;
 
-unsigned int Diagnose::ROWS = 10;
+unsigned int Diagnose::ROWS = SCREEN_ROWS - CRT::DEFAULT_ROWS;
 
 bool Diagnose::trace_on = true;
 
@@ -34,7 +36,7 @@ void Diagnose::TraceOff()
 */
 void Diagnose::Write(const char* fmt, ...)
 {
-	if ( false == Diagnose::trace_on )
+	if ( !Diagnose::trace_on || Diagnose::ROWS == 0 )
 	{
 		return;
 	}
@@ -136,4 +138,18 @@ void Diagnose::ClearScreen()
 	{
 		Diagnose::m_VideoMemory[i + m_Row * COLUMNS] = (unsigned char) ' ' | Diagnose::COLOR;
 	}
+}
+
+void Diagnose::SetRows(int rows)
+{
+	InterruptGuard guard;
+	if (rows < 0)
+		rows = 0;
+	if (rows >= (int)SCREEN_ROWS)
+		rows = SCREEN_ROWS - 1;
+
+	ClearScreen();
+	ROWS = rows;
+	CRT::Resize(SCREEN_ROWS - ROWS);
+	ClearScreen();
 }

@@ -48,7 +48,8 @@ void Keyboard::KeyboardHandler( struct pt_regs* reg, struct pt_context* context 
 	int limit = 10;
 	static int pre_state = 0;
 
-	while ( (status & Keyboard::DATA_BUFFER_BUSY) && limit-- )
+	const unsigned char auxData = 0x20;
+	while ( (status & (Keyboard::DATA_BUFFER_BUSY | auxData)) == Keyboard::DATA_BUFFER_BUSY && limit-- )
 	{
 		/* 如果键盘缓存满就要读入剩下的扫描码 */
 		unsigned char scancode = IOPort::InByte(Keyboard::DATA_PORT);

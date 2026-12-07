@@ -3,7 +3,6 @@
 #include "Kernel.h"
 #include "Regs.h"
 #include "TimeInterrupt.h"
-#include "CRT.h"
 #include "Video.h"
 
 /* 系统调用入口表的定义
@@ -492,28 +491,7 @@ int SystemCall::Sys_Trace()
 {
 	User& u = Kernel::Instance().GetUser();
 
-	if (Diagnose::ROWS == 0) /* if Diagnose not enabled */
-	{
-		Diagnose::ROWS = u.u_arg[0];	/* Diagnose类调试输出的总行数 */
-
-		/* 定位当前输出坐标 */
-		Diagnose::m_Row = Diagnose::SCREEN_ROWS - Diagnose::ROWS;
-		Diagnose::m_Column = 0;
-
-		CRT::ROWS = Diagnose::SCREEN_ROWS - Diagnose::ROWS;
-	}
-	else /* if enabled already */
-	{
-		Diagnose::ClearScreen();
-		/* 停止Diagnose类调试输出 */
-		Diagnose::ROWS = 0;
-		/* 定位当前输出坐标 */
-		Diagnose::m_Row = Diagnose::SCREEN_ROWS - Diagnose::ROWS;
-		Diagnose::m_Column = 0;
-
-		/* 字符设备输出使用整个屏幕所有行 */
-		CRT::ROWS = Diagnose::SCREEN_ROWS;
-	}
+	Diagnose::SetRows(Diagnose::ROWS == 0 ? u.u_arg[0] : 0);
 	u.u_ar0[User::EAX] = Diagnose::ROWS;
 
 	return 0;	/* GCC likes it ! */

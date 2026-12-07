@@ -4,6 +4,8 @@
 #include "TimeInterrupt.h"
 #include "DiskInterrupt.h"
 #include "KeyboardInterrupt.h"
+#include "PS2Mouse.h"
+#include "Chip8259A.h"
 #include "SystemCall.h"
 
 Machine Machine::instance;	/*单态类实例的定义*/
@@ -90,6 +92,9 @@ void Machine::InitIDT()
 	this->GetIDT().SetInterruptGate(0x20, (unsigned long)Time::TimeInterruptEntrance);
 	/* 设置键盘中断的中断门 */
 	this->GetIDT().SetInterruptGate(0x21, (unsigned long)KeyboardInterrupt::KeyboardInterruptEntrance);
+	/* PS/2鼠标IRQ12映射到0x2C。 */
+	this->GetIDT().SetInterruptGate(Chip8259A::SLAVE_IRQ_START + Chip8259A::IRQ_MOUSE - 8,
+		(unsigned long)PS2Mouse::InterruptEntrance);
 	/* 设置IDT中磁盘中断对应中断门 */
 	this->GetIDT().SetInterruptGate(0x2E, (unsigned long)DiskInterrupt::DiskInterruptEntrance);
 	/* 0x80号中断向量作为系统调用，设置系统调用对应的陷入门 */

@@ -5,6 +5,7 @@
 #include "Machine.h"
 #include "MemoryDescriptor.h"
 #include "Video.h"
+#include "CRT.h"
 #include "Assembly.h"
 
 void Utility::MemCopy(unsigned long src, unsigned long des, unsigned int count)
@@ -130,9 +131,11 @@ short Utility::SetMinor(short dev, const short value)
 
 void Utility::Panic(char* str)
 {
-	Diagnose::TraceOn();
-	Diagnose::Write("%s\n", str);
 	X86Assembly::CLI();
+	Diagnose::TraceOn();
+	if (Diagnose::ROWS == 0)
+		Diagnose::SetRows(Diagnose::SCREEN_ROWS - CRT::DEFAULT_ROWS);
+	Diagnose::Write("%s\n", str);
 	for(;;);
 }
 

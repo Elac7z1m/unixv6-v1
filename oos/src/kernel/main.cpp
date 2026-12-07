@@ -18,6 +18,7 @@
 #include "Exception.h"
 #include "DMA.h"
 #include "CRT.h"
+#include "PS2Mouse.h"
 #include "TimeInterrupt.h"
 #include "PEParser.h"
 #include "CMOSTime.h"
@@ -155,6 +156,8 @@ extern "C" void next()
 	//FlushPageDirectory();
 
 	Machine::Instance().LoadTaskRegister();
+	CRT::ClearScreen();
+	PS2Mouse::Initialize();
 	
 	/* 获取CMOS当前时间，设置系统时钟 */
 	struct SystemTime cTime;
@@ -234,7 +237,6 @@ extern "C" void next()
 		Machine::Instance().InitUserPageTable();      //这是直接写0x202,0x203页表，没相对虚实地址映射表一样okay！
 		FlushPageDirectory();
 
-		CRT::ClearScreen();
 
 		/* 1#进程回用户态，执行exec("shell.exe")系统调用*/
 		MoveToUserStack();

@@ -32,8 +32,8 @@ boot: c
 # where do we send log messages?
 log: bochsout.txt
 
-# disable the mouse, since DLX is text only
-mouse: enabled=0
+# Capture the host wheel as an IntelliMouse PS/2 device.
+mouse: type=imps2, enabled=1
 
 # enable key mapping, using US layout as default.
 #

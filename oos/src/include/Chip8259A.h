@@ -55,7 +55,8 @@ public:
 	static const unsigned int IRQ_KBD	= 1;	/* 键盘中断(IRQ1)发送到IR1引脚 */
 	static const unsigned int IRQ_SLAVE = 2;	/* 级联模式下,从片发出的中断(Slave的INT引脚),发送到主片的IR2 */
 	
-	/* 从片(IR0~IR7)连接到的外设对应的中断请求引脚,这里只用到的外设是硬盘 */
+	/* 从片(IR0~IR7)的外设中断请求引脚 */
+	static const unsigned int IRQ_MOUSE = 12;	/* PS/2鼠标连接到从片IR4 */
 	static const unsigned int IRQ_IDE	= 14;	/* 硬盘中断(IRQ14)发送到从片IR6引脚 */
 	
 	/* 另外需要定义的一些常量 */

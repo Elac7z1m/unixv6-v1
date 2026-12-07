@@ -1,5 +1,7 @@
 [BITS 32]
 [extern _main0]
+[extern bss]
+[extern end]
 
 [extern __main]  	;"_main()"定义在support.c中
 [extern __atexit]	; "_atexit()"定义在support.c中
@@ -9,6 +11,14 @@ greatstart:
 	mov eax,1
 	mov eax,2
 	mov eax,3
+
+	; The last loaded sectors can overlap .bss. Zero it before constructors.
+	cld
+	mov edi,bss
+	mov ecx,end
+	sub ecx,edi
+	xor eax,eax
+	rep stosb
 
 ;Makefile中g++选项 -nostartfiles禁止了g++去链接startup code,
 ;startup code即是在进入我们用C++编写的main0()函数之前，以及main0()

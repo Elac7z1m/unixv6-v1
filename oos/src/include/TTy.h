@@ -88,7 +88,7 @@ public:
 	void TTyOutput(char ch);
 
 	/* tty设备的启动函数，不过在这个操作系统中，只是为了保证移植结构的完整性 */
-	void TTStart();
+	void TTStart(bool inputEcho = false);
 
 	/* 清空TTY所有缓存内容 */
 	void FlushTTy();

@@ -93,46 +93,30 @@ void TTy::TTRead()
 }
 
 /*
- * 一次一个字节地将用户区中等待输出的内容送标准输出队列。
- * 若队列满，将其中内容刷新至显存。 输出过程会引发多次刷新。
- * 调整CRT::m_BeginChar令其指向输出队列中存放下一个字符的单元。BackSpace不可以擦除该指针之前的任何字符。
+ * 从用户区分批取字符。入队和显示期间暂时禁止中断，
+ * 避免键盘回显取走尚未提交的程序输出。
  */
 void TTy::TTWrite()
 {
-	/* 
-	 * 因为现在的输出设备是内存，其相应速度相当快，所以
-	 * 不需要在结束回显后发送中断，这样的代价非常大。这和
-	 * 原来unix v6的有些不同。本来可以在输出字符的过程中关
-	 * 中断来防止用户输入但不能被正常删除的bug,但因为这样
-	 * 可能会导致时钟中断相应的延迟，这个问题更加严重，因
-	 * 此没有这样做。
-	 */
-	char ch;
-	
-	 /* 设备没有开始工作，返回 */
-	if ( (this->t_state & TTy::CARR_ON) == 0 )
-	{
+	if ((this->t_state & TTy::CARR_ON) == 0)
 		return;
-	}
 
-	while ( (ch = CPass()) > 0 )
+	char buffer[64];
+	char ch;
+	do
 	{
-		/*输出队列中超过规定字符数，需要赶快显示 */
-		if ( this->t_outq.CharNum() > TTy::TTHIWAT)
+		unsigned int count = 0;
+		while (count < sizeof(buffer) && (ch = CPass()) > 0)
+			buffer[count++] = ch;
+
+		if (count > 0)
 		{
+			InterruptGuard guard;
+			for (unsigned int i = 0; i < count; ++i)
+				this->TTyOutput(buffer[i]);
 			this->TTStart();
-			/* 重新设置BeginChar指向输出字符缓存队列中，未确认部分的起始处。
-			 * 目的在于不允许Backspace键删除写在标准输出上的内容，譬如命令提示符之类。
-			 */
-			CRT::m_BeginChar = this->t_outq.CurrentChar();
 		}
-		this->TTyOutput(ch);
-	}
-	this->TTStart();
-	CRT::m_BeginChar = this->t_outq.CurrentChar();
-	/* 重设BeginChar为了防止错误删除打印的字符，这里需要清空显示缓存，但会造成前面输入回显
-	 * 的字符在被删除时并不能被删掉，但是在实际中已经被删除了。
-	 */
+	} while (ch > 0);
 }
 
 /* 由中断处理程序调用。参数ch是扫描码转换成的ASCII码。
@@ -169,7 +153,7 @@ void TTy::TTyInput(char ch)
 	if ( this->t_flags & TTy::ECHO )
 	{
 		this->TTyOutput(ch);
-		this->TTStart();
+		this->TTStart(true);
 	}
 }
 
@@ -193,9 +177,9 @@ void TTy::TTyOutput(char ch)
 	}
 }
 
-void TTy::TTStart()
+void TTy::TTStart(bool inputEcho)
 {
-	CRT::CRTStart(this);
+	CRT::CRTStart(this, inputEcho);
 }
 
 void TTy::FlushTTy()
@@ -282,9 +266,9 @@ char TTy::CPass()
 	char ch;
 	User& u = Kernel::Instance().GetUser();
 
-	ch = *(u.u_IOParam.m_Base++);
 	if ( u.u_IOParam.m_Count > 0 )
 	{
+		ch = *(u.u_IOParam.m_Base++);
 		u.u_IOParam.m_Count--;
 		//u.u_IOParam.m_Offset++;
 		return ch;

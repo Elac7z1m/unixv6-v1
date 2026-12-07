@@ -118,7 +118,7 @@ _load_sector:
 	retn 8		
 		
 ;section .data
-KERNEL_SIZE		equ		180	    
+KERNEL_SIZE		equ		199	; LBA 1..199, before the superblock at LBA 200
 
 gdt:		
 		dw	0x0000

@@ -21,6 +21,7 @@ public:
 
 	static void Write(const char* fmt, ...);
 	static void ClearScreen();
+	static void SetRows(int rows);
 
 private:	
 	static void PrintInt(unsigned int value, int base);

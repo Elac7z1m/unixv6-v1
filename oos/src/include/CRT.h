@@ -1,57 +1,60 @@
 #ifndef CRT_H
 #define CRT_H
 
-#include "TTy.h"
+class TTy;
 
 class CRT
 {
-	/* Const Member */
 public:
-	/* 显示控制寄存器I/O端口地址 */
-	static const unsigned short VIDEO_ADDR_PORT = 0x3d4;	/* 显示控制索引寄存器端口号 */
-	static const unsigned short VIDEO_DATA_PORT = 0x3d5;	/* 显示控制数据寄存器端口号 */
-	
-	/* 屏幕大小为80 * 25 */
 	static const unsigned int COLUMNS = 80;
-	static unsigned int ROWS;
-	
-	static const unsigned short COLOR = 0x0F00;		/* char in white color */
+	static const unsigned int SCREEN_ROWS = 25;
+	static const unsigned int DEFAULT_ROWS = 15;
 
-	/* Functions */
-public:
-	/* 将输出缓存队列中的内容输出到屏幕上 */
-	static void CRTStart(TTy* pTTy);
-
-	/* 改变光标位置 */
-	static void MoveCursor(unsigned int x, unsigned int y);
-
-	/* 换行处理子程序 */
-	static void NextLine();
-
-	/* 退格处理子程序 */
-	static void BackSpace();
-	
-	/* Tab处理子程序 */
-	static void Tab();
-
-	/* 显示单个字符 */
-	static void WriteChar(char ch);
-
-	/* 清除屏幕 */
+	static void CRTStart(TTy* tty, bool inputEcho);
 	static void ClearScreen();
+	static void Resize(unsigned int rows);
+	static void MouseInput(int deltaX, int deltaY, int wheel, bool leftDown);
 
-	/* Members */
-public:
-	static unsigned short* m_VideoMemory;
+private:
+	static const unsigned int VIDEO_ADDR_PORT = 0x3D4;
+	static const unsigned int VIDEO_DATA_PORT = 0x3D5;
+	static const unsigned int TEXT_COLUMNS = COLUMNS - 1;
+	static const unsigned int HISTORY_ROWS = 256;
+	static const unsigned int BUFFER_ROWS = HISTORY_ROWS + SCREEN_ROWS;
+	static const unsigned short COLOR = 0x0F00;
+	static const unsigned short BLANK = COLOR | ' ';
+	static const int CELL_WIDTH = 9;
+	static const int CELL_HEIGHT = 16;
+
+	static unsigned short* Row(unsigned int row);
+	static void ClearRow(unsigned int row);
+	static void DiscardOldRows();
+	static void NextLine();
+	static void WriteChar(char ch);
+	static void WriteEditableChar(char ch, unsigned int width);
+	static void BackSpace();
+	static unsigned int LatestTop();
+	static int ThumbHeight();
+	static int ThumbTop();
+	static int MouseCell();
+	static void Render();
+	static void UpdateCursor();
+
+	static volatile unsigned short* m_VideoMemory;
+	static unsigned short m_Lines[BUFFER_ROWS][TEXT_COLUMNS];
+	static unsigned int m_FirstRow;
+	static unsigned int m_RowCount;
+	static unsigned int m_ViewTop;
+	static unsigned int m_VisibleRows;
 	static unsigned int m_CursorX;
-	static unsigned int m_CursorY;
-
-	/* 指向输出缓存队列中当前要输出的字符 */
-	static char* m_Position;
-	/* 指向输出缓存队列中未确认的输出字符的开始处，即可以通过Backspace键删除的内容，
-	 * 最后一个回车之前的内容为已确认内容，不可被Backspace键删除。
-	 */
-	static char* m_BeginChar;
+	static unsigned int m_EditEnd;
+	static unsigned int m_EditCount;
+	static bool m_Ready;
+	static int m_MouseX;
+	static int m_MouseY;
+	static bool m_MouseVisible;
+	static bool m_LeftDown;
+	static int m_DragOffset;
 };
 
 #endif

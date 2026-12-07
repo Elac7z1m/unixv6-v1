@@ -48,4 +48,24 @@ class X86Assembly
 			__asm__ __volatile__("mov %0, %%ax\n\tltr %%ax"::"m"(tssSelector));
 		}
 };
+// Serialize a short kernel operation while preserving the caller's IF.
+class InterruptGuard
+{
+public:
+	InterruptGuard()
+	{
+		__asm__ __volatile__("pushfl; popl %0; cli" : "=r"(m_Flags) :: "memory");
+	}
+
+	~InterruptGuard()
+	{
+		__asm__ __volatile__("pushl %0; popfl" :: "r"(m_Flags) : "cc", "memory");
+	}
+
+private:
+	InterruptGuard(const InterruptGuard&);
+	InterruptGuard& operator=(const InterruptGuard&);
+	unsigned int m_Flags;
+};
+
 #endif
